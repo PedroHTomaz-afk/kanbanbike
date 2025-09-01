@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema Kanban - Fábrica de Bicicletas</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="kanban-container">
+        <!-- Header -->
+        <header class="kanban-header">
+            <div class="header-content">
+                <h1 id="main-title">Sistema Kanban - Fábrica de Bicicletas</h1>
+                <p id="subtitle">Controle de Fluxo: Corte → Pintura → Montagem Final</p>
+                <div class="production-stats">
+                    <div class="stat">
+                        <i class="fas fa-bicycle"></i>
+                        <span id="production-target">Meta: 200 bicicletas/semana</span>
+                    </div>
+                    <div class="stat bottleneck-alert">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <span>Gargalo: Pintura (50 quadros acumulados)</span>
+                    </div>
+                </div>
+            </div>
+            <button class="edit-config-btn" onclick="toggleConfigPanel()">
+                <i class="fas fa-cog"></i> Editar Configurações
+            </button>
+        </header>
+
+        <!-- Painel de Configuração -->
+        <div id="config-panel" class="config-panel">
+            <h3>Editar Strings do Sistema</h3>
+            <div class="config-grid">
+                <div class="config-item">
+                    <label>Título Principal:</label>
+                    <input type="text" id="config-title" onchange="updateConfig('title', this.value)">
+                </div>
+                <div class="config-item">
+                    <label>Subtítulo:</label>
+                    <input type="text" id="config-subtitle" onchange="updateConfig('subtitle', this.value)">
+                </div>
+                <div class="config-item">
+                    <label>Meta de Produção:</label>
+                    <input type="text" id="config-target" onchange="updateConfig('productionTarget', this.value)">
+                </div>
+            </div>
+            <button onclick="toggleConfigPanel()">Fechar</button>
+        </div>
+
+        <!-- Kanban Board -->
+        <div class="kanban-board">
+            <!-- Seção Corte -->
+            <div class="stage-section" data-stage="corte">
+                <div class="stage-header">
+                    <h2 class="stage-title">CORTE</h2>
+                    <div class="stage-stats">
+                        <span class="total-cards">0 itens</span>
+                    </div>
+                </div>
+                <div class="columns-container">
+                    <div class="column" data-column="todo">
+                        <div class="column-header">
+                            <h3>A Fazer</h3>
+                            <span class="card-count">0</span>
+                        </div>
+                        <div class="cards-container" id="corte-todo"></div>
+                        <button class="add-card-btn" onclick="addCard('corte', 'todo')">
+                            <i class="fas fa-plus"></i> Adicionar Quadro
+                        </button>
+                    </div>
+                    <div class="column" data-column="inProgress">
+                        <div class="column-header">
+                            <h3>Em Progresso</h3>
+                            <span class="card-count">0</span>
+                            <span class="wip-limit">Limite: 15</span>
+                        </div>
+                        <div class="cards-container" id="corte-inProgress"></div>
+                    </div>
+                    <div class="column" data-column="done">
+                        <div class="column-header">
+                            <h3>Concluído</h3>
+                            <span class="card-count">0</span>
+                        </div>
+                        <div class="cards-container" id="corte-done"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Seção Pintura -->
+            <div class="stage-section bottleneck" data-stage="pintura">
+                <div class="stage-header">
+                    <h2 class="stage-title">PINTURA <i class="fas fa-exclamation-triangle bottleneck-icon"></i></h2>
+                    <div class="stage-stats">
+                        <span class="total-cards">0 itens</span>
+                        <span class="bottleneck-indicator">GARGALO</span>
+                    </div>
+                </div>
+                <div class="columns-container">
+                    <div class="column" data-column="todo">
+                        <div class="column-header">
+                            <h3>A Fazer</h3>
+                            <span class="card-count">0</span>
+                            <span class="wip-limit critical">Limite: 20</span>
+                        </div>
+                        <div class="cards-container" id="pintura-todo"></div>
+                    </div>
+                    <div class="column" data-column="inProgress">
+                        <div class="column-header">
+                            <h3>Em Progresso</h3>
+                            <span class="card-count">0</span>
+                            <span class="wip-limit critical">Limite: 10</span>
+                        </div>
+                        <div class="cards-container" id="pintura-inProgress"></div>
+                    </div>
+                    <div class="column" data-column="done">
+                        <div class="column-header">
+                            <h3>Concluído</h3>
+                            <span class="card-count">0</span>
+                        </div>
+                        <div class="cards-container" id="pintura-done"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Seção Montagem Final -->
+            <div class="stage-section" data-stage="montagem">
+                <div class="stage-header">
+                    <h2 class="stage-title">MONTAGEM FINAL</h2>
+                    <div class="stage-stats">
+                        <span class="total-cards">0 itens</span>
+                    </div>
+                </div>
+                <div class="columns-container">
+                    <div class="column" data-column="todo">
+                        <div class="column-header">
+                            <h3>A Fazer</h3>
+                            <span class="card-count">0</span>
+                        </div>
+                        <div class="cards-container" id="montagem-todo"></div>
+                    </div>
+                    <div class="column" data-column="inProgress">
+                        <div class="column-header">
+                            <h3>Em Progresso</h3>
+                            <span class="card-count">0</span>
+                            <span class="wip-limit">Limite: 12</span>
+                        </div>
+                        <div class="cards-container" id="montagem-inProgress"></div>
+                    </div>
+                    <div class="column" data-column="done">
+                        <div class="column-header">
+                            <h3>Concluído</h3>
+                            <span class="card-count">0</span>
+                        </div>
+                        <div class="cards-container" id="montagem-done"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Controles de Simulação -->
+        <div class="simulation-controls">
+            <h3>Simulação de Produção</h3>
+            <div class="controls-grid">
+                <button class="control-btn" onclick="simulateProduction()">
+                    <i class="fas fa-play"></i> Simular Produção
+                </button>
+                <button class="control-btn" onclick="clearBoard()">
+                    <i class="fas fa-trash"></i> Limpar Quadro
+                </button>
+                <button class="control-btn" onclick="showBottleneckAnalysis()">
+                    <i class="fas fa-chart-line"></i> Análise de Gargalo
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Análise -->
+    <div id="analysis-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2>Análise de Gargalo</h2>
+            <div id="analysis-content"></div>
+        </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
+
